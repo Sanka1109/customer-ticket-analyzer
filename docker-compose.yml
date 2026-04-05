@@ -1,8 +1,8 @@
 services:
-  postgres-ticket:
+  databases:
     image: postgres:18-alpine
     container_name: ticket_db
-    env_file: docker/env/postgres-ticket.env
+    env_file: docker/env/postgres.env
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
@@ -12,26 +12,11 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - pgdata_ticket:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     restart: unless-stopped
 
-  postgres-analysis:
-    image: postgres:18-alpine
-    container_name: ticket_analysis_db
-    env_file: docker/env/postgres-analysis.env
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    ports:
-      - "127.0.0.1:5433:5432"
-    volumes:
-      - pgdata_analysis:/var/lib/postgresql/data
-    restart: unless-stopped
-
-  redis:
+  caches:
     image: redis:8.6-alpine
     container_name: ticket_cache
     restart: unless-stopped
@@ -45,7 +30,7 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
 
-  kafka:
+  brokers:
     image: apache/kafka:4.1.2
     container_name: ticket_broker
     restart: unless-stopped
@@ -63,73 +48,84 @@ services:
     ports:
       - "127.0.0.1:9092:9092"
 
-  kafka-init:
+  kafka-inits:
     image: apache/kafka:4.1.2
     restart: "no"
     depends_on:
-      kafka:
+      brokers:
         condition: service_healthy
     env_file: docker/env/kafka.env
     entrypoint: ["/bin/bash", "-lc"]
     command: >
-      "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092
+      "/opt/kafka/bin/kafka-topics.sh --bootstrap-server brokers:9092
       --create --if-not-exists --topic tickets.analysis.requested
       --partitions 1 --replication-factor 1 &&
-      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server brokers:9092
       --create --if-not-exists --topic analysis.completed
       --partitions 1 --replication-factor 1"
 
-  ticket:
+  tickets:
     build:
       context: .
-      dockerfile: docker/ticket.Dockerfile
+      dockerfile: docker/tickets.Dockerfile
     container_name: ticket_api
     restart: unless-stopped
-    env_file: docker/env/ticket.env
+    env_file: docker/env/tickets.env
     depends_on:
-      postgres-ticket:
+      databases:
         condition: service_healthy
-      redis:
+      caches:
         condition: service_healthy
-      kafka:
+      brokers:
         condition: service_healthy
-      kafka-init:
+      kafka-inits:
         condition: service_completed_successfully
     ports:
       - "8000:8000"
 
-  analysis-worker:
+  analysis-workers:
     build:
       context: .
-      dockerfile: docker/analysis.Dockerfile
+      dockerfile: docker/analyses.Dockerfile
     container_name: ticket_analysis_worker
     restart: unless-stopped
-    env_file: docker/env/analysis.env
+    env_file: docker/env/analyses.env
     depends_on:
-      postgres-analysis:
+      databases:
         condition: service_healthy
-      redis:
+      caches:
         condition: service_healthy
-      kafka:
+      brokers:
         condition: service_healthy
-      kafka-init:
+      kafka-inits:
         condition: service_completed_successfully
 
-  analysis-api:
+  analysis-apis:
     build:
       context: .
-      dockerfile: docker/analysis-api.Dockerfile
+      dockerfile: docker/analyses-api.Dockerfile
     container_name: ticket_analysis_api
     restart: unless-stopped
-    env_file: docker/env/analysis.env
+    env_file: docker/env/analyses.env
     depends_on:
-      postgres-analysis:
+      databases:
         condition: service_healthy
     ports:
       - "8001:8001"
 
+  gateways:
+    image: nginx:1.27-alpine
+    container_name: ticket_gateway
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - tickets
+      - analysis-apis
+
 volumes:
-  pgdata_ticket:
-    driver: local
-  pgdata_analysis:
+  pgdata:
     driver: local

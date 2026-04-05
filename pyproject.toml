@@ -4,15 +4,15 @@ version = "0.1.0"
 description = "AI Customer Support Analyzer"
 requires-python = ">=3.14"
 dependencies = [
-  "ticket-service",
-  "analysis-service",
-  "ticket-shared",
+  "tickets-service",
+  "analyses-service",
+  "tickets-shared",
 ]
 
 [tool.uv.sources]
-ticket-service = { workspace = true }
-analysis-service = { workspace = true }
-ticket-shared = { workspace = true }
+tickets-service = { workspace = true }
+analyses-service = { workspace = true }
+tickets-shared = { workspace = true }
 
 [tool.uv.workspace]
 members = ["services/*", "packages/*"]
@@ -84,7 +84,7 @@ case-sensitive = true
 combine-as-imports = true
 force-single-line = false
 force-sort-within-sections = true
-known-first-party = ["ticket", "ticket_shared", "analysis"]
+known-first-party = ["tickets", "tickets_shared", "analyses"]
 section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
 lines-after-imports = 2
 split-on-trailing-comma = true
@@ -102,11 +102,11 @@ warn_return_any = true
 show_error_codes = true
 warn_unused_ignores = true
 python_version = "3.14"
-mypy_path = "services/ticket"
+mypy_path = "services/tickets"
 files = [
-  "packages/ticket_shared/ticket_shared",
-  "services/ticket/ticket",
-  "services/analysis/analysis",
+  "packages/tickets_shared/tickets_shared",
+  "services/tickets/tickets",
+  "services/analyses/analyses",
 ]
 exclude = "(?x)(^services/.*/tests/)"
 plugins = ["pydantic.mypy"]
