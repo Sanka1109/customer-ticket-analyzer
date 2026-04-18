@@ -4,10 +4,10 @@ requires-python = ">=3.14"
 
 [manifest]
 members = [
-    "analysis-service",
+    "analyses-service",
     "customer-ticket-analyzer",
-    "ticket-service",
-    "ticket-shared",
+    "tickets-service",
+    "tickets-shared",
 ]
 
 [[package]]
@@ -44,9 +44,9 @@ wheels = [
 ]
 
 [[package]]
-name = "analysis-service"
+name = "analyses-service"
 version = "0.1.0"
-source = { editable = "services/analysis" }
+source = { editable = "services/analyses" }
 dependencies = [
     { name = "aiokafka" },
     { name = "asyncpg" },
@@ -56,7 +56,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "redis" },
     { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "ticket-shared" },
+    { name = "tickets-shared" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -70,7 +70,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = "==2.13.1" },
     { name = "redis", specifier = "==7.3.0" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = "==2.0.48" },
-    { name = "ticket-shared", editable = "packages/ticket_shared" },
+    { name = "tickets-shared", editable = "packages/tickets_shared" },
     { name = "uvicorn", extras = ["standard"], specifier = "==0.42" },
 ]
 
@@ -249,9 +249,9 @@ name = "customer-ticket-analyzer"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "analysis-service" },
-    { name = "ticket-service" },
-    { name = "ticket-shared" },
+    { name = "analyses-service" },
+    { name = "tickets-service" },
+    { name = "tickets-shared" },
 ]
 
 [package.dev-dependencies]
@@ -267,9 +267,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "analysis-service", editable = "services/analysis" },
-    { name = "ticket-service", editable = "services/ticket" },
-    { name = "ticket-shared", editable = "packages/ticket_shared" },
+    { name = "analyses-service", editable = "services/analyses" },
+    { name = "tickets-service", editable = "services/tickets" },
+    { name = "tickets-shared", editable = "packages/tickets_shared" },
 ]
 
 [package.metadata.requires-dev]
@@ -1129,9 +1129,9 @@ wheels = [
 ]
 
 [[package]]
-name = "ticket-service"
+name = "tickets-service"
 version = "0.1.0"
-source = { editable = "services/ticket" }
+source = { editable = "services/tickets" }
 dependencies = [
     { name = "aiokafka" },
     { name = "alembic" },
@@ -1144,7 +1144,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "redis" },
     { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "ticket-shared" },
+    { name = "tickets-shared" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -1161,14 +1161,14 @@ requires-dist = [
     { name = "pydantic-settings", specifier = "==2.13.1" },
     { name = "redis", specifier = "==7.3.0" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = "==2.0.48" },
-    { name = "ticket-shared", editable = "packages/ticket_shared" },
+    { name = "tickets-shared", editable = "packages/tickets_shared" },
     { name = "uvicorn", extras = ["standard"], specifier = "==0.42" },
 ]
 
 [[package]]
-name = "ticket-shared"
+name = "tickets-shared"
 version = "0.1.0"
-source = { editable = "packages/ticket_shared" }
+source = { editable = "packages/tickets_shared" }
 dependencies = [
     { name = "orjson" },
     { name = "pydantic" },

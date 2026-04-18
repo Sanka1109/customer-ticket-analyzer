@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ticket-shared"
+name = "tickets-shared"
 version = "0.1.0"
 description = "Shared Kafka and HTTP contracts"
 requires-python = ">=3.14"
@@ -13,4 +13,4 @@ dependencies = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["ticket_shared"]
+packages = ["tickets_shared"]
